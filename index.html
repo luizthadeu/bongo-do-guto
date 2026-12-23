@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bingo do Guto</title>
+  <style>
+    :root {
+      --bg: #f4f2ec;
+      --surface: #ffffff;
+      --surface-muted: #f8f7f3;
+      --border: #e2dfd6;
+      --border-strong: #cbc6b8;
+      --text: #1c1b18;
+      --text-muted: #646158;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --focus: #2563eb;
+      --ring-last: #facc15;
+      --shadow-sm: 0 1px 2px rgba(28, 27, 24, 0.06);
+      --shadow-md: 0 8px 24px rgba(28, 27, 24, 0.08);
+      --shadow-lg: 0 20px 50px rgba(28, 27, 24, 0.22);
+
+      /* Row accent colors (AA+ contrast with white text) */
+      --c-b: #1d4ed8;
+      --c-i: #be123c;
+      --c-n: #047857;
+      --c-g: #b45309;
+      --c-o: #6d28d9;
+      --c-90: #0f766e;
+
+      --c-b-soft: #eff6ff;
+      --c-i-soft: #fff1f2;
+      --c-n-soft: #ecfdf5;
+      --c-g-soft: #fffbeb;
+      --c-o-soft: #f5f3ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 20px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+      color: #fff;
+      font-weight: 800;
+      font-size: 20px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      user-select: none;
+    }
+
+    .brand h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+    }
+
+    .mode-btn.active {
+      background: var(--text);
+      color: #fff;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.08s ease, background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--surface-muted);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn:focus-visible,
+    .num-input:focus-visible,
+    .cell:focus-visible,
+    .mode-btn:focus-visible {
+      outline: 3px solid rgba(37, 99, 235, 0.35);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #33312b;
+      border-color: #33312b;
+    }
+
+    .btn-danger {
+      background: #fef2f2;
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    .btn-danger-solid:hover:not(:disabled) {
+      background: var(--danger-hover);
+      border-color: var(--danger-hover);
+    }
+
+    /* Controls Bar */
+    .controls-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow-md);
+      display: grid;
+      grid-template-columns: minmax(250px, 1.2fr) minmax(170px, auto) minmax(240px, 1.3fr);
+      gap: 16px;
+      align-items: center;
+    }
+
+    .entry-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .entry-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .entry-form {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .num-input {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .num-input::placeholder {
+      font-weight: 500;
+      font-size: 0.95rem;
+      color: #938e82;
+    }
+
+    .num-input:focus {
+      outline: none;
+      border-color: var(--focus);
+      background: #fff;
+    }
+
+    .feedback {
+      min-height: 18px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+
+    .feedback.ok { color: #047857; }
+    .feedback.warn { color: #b45309; }
+    .feedback.error { color: #dc2626; }
+
+    /* Last Called Display */
+    .last-called {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 18px;
+      border-radius: 14px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      min-height: 76px;
+    }
+
+    .last-ball {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      line-height: 1;
+      background: #e9e6de;
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: background 0.2s, color 0.2s, transform 0.2s;
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    .last-ball.filled {
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .last-ball.pop {
+      animation: ballPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .last-ball-letter {
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      opacity: 0.9;
+      margin-bottom: 1px;
+    }
+
+    .last-ball-num {
+      font-size: 1.45rem;
+    }
+
+    .last-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .last-meta-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .last-meta-count {
+      font-size: 1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .last-meta-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Recent History */
+    .history-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .undo-link {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .undo-link:hover:not(:disabled) {
+      color: var(--text);
+      background: var(--surface-muted);
+    }
+
+    .undo-link:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 36px;
+      align-items: center;
+    }
+
+    .history-empty {
+      font-size: 0.84rem;
+      color: #938e82;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .chip:hover {
+      transform: translateY(-1px);
+    }
+
+    .chip.latest {
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ring-last);
+    }
+
+    .chip-letter {
+      font-size: 0.72rem;
+      opacity: 0.88;
+    }
+
+    /* Board Card */
+    .board-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow-md);
+      overflow-x: auto;
+    }
+
+    .board {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .board-row-75 {
+      display: grid;
+      grid-template-columns: 56px repeat(15, minmax(0, 1fr));
+      gap: 7px;
+      align-items: stretch;
+    }
+
+    .board-grid-90 {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .row-letter {
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      font-weight: 900;
+      color: #fff;
+      user-select: none;
+      letter-spacing: 0.02em;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+    }
+
+    .cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      min-height: 46px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-muted);
+      color: #3a3832;
+      font: inherit;
+      font-size: clamp(0.95rem, 1.5vw, 1.25rem);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cell:hover:not(.selected) {
+      background: #fff;
+      border-color: var(--row-color, var(--border-strong));
+      color: var(--row-color, var(--text));
+      transform: translateY(-1px);
+    }
+
+    .cell:active {
+      transform: scale(0.94);
+    }
+
+    .cell.selected {
+      background: var(--row-color, var(--c-90));
+      border-color: transparent;
+      color: #fff;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14), inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .cell.last {
+      box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ring-last), 0 6px 16px rgba(0, 0, 0, 0.22);
+      z-index: 2;
+      transform: scale(1.06);
+    }
+
+    .cell.pulse {
+      animation: cellPulse 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Footer hint */
+    .footer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .save-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
+    .save-dot.off {
+      background: #d97706;
+    }
+
+    /* Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 19, 16, 0.48);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      animation: modalIn 0.16s ease-out;
+    }
+
+    .modal h2 {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .modal p {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    /* Animations */
+    @keyframes ballPop {
+      0% { transform: scale(0.72); }
+      65% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes cellPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18); }
+      100% { transform: scale(1.06); }
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 980px) {
+      .controls-panel {
+        grid-template-columns: 1fr 1fr;
+      }
+      .history-box {
+        grid-column: 1 / -1;
+      }
+      .board-row-75 {
+        grid-template-columns: 44px repeat(15, minmax(38px, 1fr));
+        gap: 5px;
+      }
+      .cell {
+        min-height: 40px;
+        border-radius: 9px;
+      }
+      .row-letter {
+        font-size: 1.25rem;
+        border-radius: 9px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        padding: 14px 12px 28px;
+      }
+      .controls-panel {
+        grid-template-columns: 1fr;
+        padding: 14px;
+      }
+      .board-card {
+        padding: 12px;
+      }
+      .board-row-75 {
+        grid-template-columns: 38px repeat(5, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .row-letter {
+        grid-row: span 3;
+        font-size: 1.35rem;
+      }
+      .board-grid-90 {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .cell {
+        min-height: 46px;
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">B</div>
+        <div>
+          <h1>Bingo do Guto</h1>
+          <p>Clique nos números ou digite para marcar</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switch" role="group" aria-label="Quantidade de números">
+          <button type="button" class="mode-btn active" data-mode="75" id="mode75Btn">1–75</button>
+          <button type="button" class="mode-btn" data-mode="90" id="mode90Btn">1–90</button>
+        </div>
+        <button type="button" class="btn btn-danger" id="clearBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+          Limpar tabuleiro
+        </button>
+      </div>
+    </header>
+
+    <section class="controls-panel" aria-label="Controles de marcação">
+      <div class="entry-box">
+        <label class="entry-label" for="numberInput">Digitar número</label>
+        <form class="entry-form" id="entryForm" autocomplete="off">
+          <input
+            id="numberInput"
+            class="num-input"
+            type="text"
+            inputmode="numeric"
+            placeholder="Ex.: 12 ou 5, 18, 42"
+            aria-describedby="feedback"
+          />
+          <button type="submit" class="btn btn-primary">Marcar</button>
+        </form>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+      </div>
+
+      <div class="last-called" aria-live="polite">
+        <div class="last-ball" id="lastBall">
+          <span class="last-ball-letter" id="lastBallLetter" hidden></span>
+          <span class="last-ball-num" id="lastBallNum">—</span>
+        </div>
+        <div class="last-meta">
+          <span class="last-meta-title">Último número</span>
+          <span class="last-meta-count" id="countDisplay">0 / 75</span>
+          <span class="last-meta-sub" id="remainingDisplay">75 restantes</span>
+        </div>
+      </div>
+
+      <div class="history-box">
+        <div class="history-header">
+          <span class="entry-label">Últimos sorteados</span>
+          <button type="button" class="undo-link" id="undoBtn" disabled>↩ Desfazer último</button>
+        </div>
+        <div class="history-list" id="historyList">
+          <span class="history-empty">Nenhum número selecionado ainda.</span>
+        </div>
+      </div>
+    </section>
+
+    <main class="board-card">
+      <div class="board" id="board" role="grid" aria-label="Números do bingo"></div>
+    </main>
+
+    <footer class="footer-bar">
+      <span>
+        Dica: pressione <span class="kbd">Enter</span> para marcar o número digitado ou clique diretamente no quadro para marcar/desmarcar.
+      </span>
+      <span class="save-status" id="saveStatus">
+        <span class="save-dot" id="saveDot"></span>
+        <span id="saveText">Salvo automaticamente no navegador</span>
+      </span>
+    </footer>
+  </div>
+
+  <!-- Modal de confirmação para limpar o tabuleiro -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmDesc">
+    <div class="modal">
+      <h2 id="confirmTitle">Limpar tabuleiro?</h2>
+      <p id="confirmDesc">Todos os números selecionados serão removidos deste quadro.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelClearBtn">Cancelar</button>
+        <button type="button" class="btn btn-danger-solid" id="confirmClearBtn">Sim, limpar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "quadro_bingo_state_v1";
+
+      const BINGO_ROWS_75 = [
+        { letter: "B", start: 1, end: 15, color: "#1d4ed8" },
+        { letter: "I", start: 16, end: 30, color: "#be123c" },
+        { letter: "N", start: 31, end: 45, color: "#047857" },
+        { letter: "G", start: 46, end: 60, color: "#b45309" },
+        { letter: "O", start: 61, end: 75, color: "#6d28d9" },
+      ];
+
+      const COLOR_90 = "#0f766e";
+
+      let storageAvailable = true;
+      let feedbackTimer = null;
+
+      let state = loadState();
+
+      // DOM elements
+      const boardEl = document.getElementById("board");
+      const numberInput = document.getElementById("numberInput");
+      const entryForm = document.getElementById("entryForm");
+      const feedbackEl = document.getElementById("feedback");
+      const lastBallEl = document.getElementById("lastBall");
+      const lastBallLetterEl = document.getElementById("lastBallLetter");
+      const lastBallNumEl = document.getElementById("lastBallNum");
+      const countDisplayEl = document.getElementById("countDisplay");
+      const remainingDisplayEl = document.getElementById("remainingDisplay");
+      const historyListEl = document.getElementById("historyList");
+      const undoBtn = document.getElementById("undoBtn");
+      const clearBtn = document.getElementById("clearBtn");
+      const mode75Btn = document.getElementById("mode75Btn");
+      const mode90Btn = document.getElementById("mode90Btn");
+      const confirmModal = document.getElementById("confirmModal");
+      const cancelClearBtn = document.getElementById("cancelClearBtn");
+      const confirmClearBtn = document.getElementById("confirmClearBtn");
+      const confirmDesc = document.getElementById("confirmDesc");
+      const saveDot = document.getElementById("saveDot");
+      const saveText = document.getElementById("saveText");
+
+      function sanitizeHistory(list, max) {
+        if (!Array.isArray(list)) return [];
+        const seen = new Set();
+        const result = [];
+        for (const item of list) {
+          const n = Number(item);
+          if (Number.isInteger(n) && n >= 1 && n <= max && !seen.has(n)) {
+            seen.add(n);
+            result.push(n);
+          }
+        }
+        return result;
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return { mode: 75, history75: [], history90: [] };
+          }
+          const parsed = JSON.parse(raw);
+          const mode = parsed && parsed.mode === 90 ? 90 : 75;
+          return {
+            mode,
+            history75: sanitizeHistory(parsed?.history75, 75),
+            history90: sanitizeHistory(parsed?.history90, 90),
+          };
+        } catch {
+          storageAvailable = false;
+          return { mode: 75, history75: [], history90: [] };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          storageAvailable = true;
+        } catch {
+          storageAvailable = false;
+        }
+        updateSaveStatus();
+      }
+
+      function updateSaveStatus() {
+        if (storageAvailable) {
+          saveDot.classList.remove("off");
+          saveText.textContent = "Salvo automaticamente no navegador";
+        } else {
+          saveDot.classList.add("off");
+          saveText.textContent = "Armazenamento do navegador indisponível";
+        }
+      }
+
+      function getActiveHistory() {
+        return state.mode === 90 ? state.history90 : state.history75;
+      }
+
+      function setActiveHistory(next) {
+        if (state.mode === 90) {
+          state.history90 = next;
+        } else {
+          state.history75 = next;
+        }
+        saveState();
+      }
+
+      function getMeta(num) {
+        if (state.mode === 75) {
+          const row = BINGO_ROWS_75.find((r) => num >= r.start && num <= r.end);
+          return row ? { letter: row.letter, color: row.color } : { letter: "", color: COLOR_90 };
+        }
+        return { letter: "", color: COLOR_90 };
+      }
+
+      function formatLabel(num) {
+        const meta = getMeta(num);
+        return meta.letter ? `${meta.letter} ${num}` : `${num}`;
+      }
+
+      function showFeedback(message, type = "") {
+        clearTimeout(feedbackTimer);
+        feedbackEl.textContent = message;
+        feedbackEl.className = `feedback ${type}`.trim();
+        if (message) {
+          feedbackTimer = setTimeout(() => {
+            feedbackEl.textContent = "";
+            feedbackEl.className = "feedback";
+          }, 3200);
+        }
+      }
+
+      function pulseCell(num) {
+        const cell = boardEl.querySelector(`.cell[data-num="${num}"]`);
+        if (!cell) return;
+        cell.classList.remove("pulse");
+        void cell.offsetWidth; // trigger reflow to restart animation
+        cell.classList.add("pulse");
+        cell.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      }
+
+      function animateLastBall() {
+        lastBallEl.classList.remove("pop");
+        void lastBallEl.offsetWidth;
+        lastBallEl.classList.add("pop");
+      }
+
+      function buildBoard() {
+        boardEl.innerHTML = "";
+        if (state.mode === 75) {
+          for (const row of BINGO_ROWS_75) {
+            const rowEl = document.createElement("div");
+            rowEl.className = "board-row-75";
+            rowEl.setAttribute("role", "row");
+
+            const letterEl = document.createElement("div");
+            letterEl.className = "row-letter";
+            letterEl.style.background = row.color;
+            letterEl.textContent = row.letter;
+            letterEl.setAttribute("aria-hidden", "true");
+            rowEl.appendChild(letterEl);
+
+            for (let n = row.start; n <= row.end; n++) {
+              rowEl.appendChild(createCell(n, row.letter, row.color));
+            }
+            boardEl.appendChild(rowEl);
+          }
+        } else {
+          const gridEl = document.createElement("div");
+          gridEl.className = "board-grid-90";
+          gridEl.setAttribute("role", "rowgroup");
+          for (let n = 1; n <= 90; n++) {
+            gridEl.appendChild(createCell(n, "", COLOR_90));
+          }
+          boardEl.appendChild(gridEl);
+        }
+      }
+
+      function createCell(num, letter, color) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cell";
+        btn.dataset.num = String(num);
+        btn.style.setProperty("--row-color", color);
+        btn.textContent = String(num);
+        btn.setAttribute("aria-label", letter ? `${letter} ${num}` : `Número ${num}`);
+        btn.setAttribute("aria-pressed", "false");
+        btn.addEventListener("click", () => toggleNumber(num));
+        return btn;
+      }
+
+      function syncUI({ animateLast = false, pulseNum = null } = {}) {
+        const history = getActiveHistory();
+        const selectedSet = new Set(history);
+        const lastNum = history.length ? history[history.length - 1] : null;
+        const max = state.mode;
+
+        // Mode toggle
+        mode75Btn.classList.toggle("active", state.mode === 75);
+        mode90Btn.classList.toggle("active", state.mode === 90);
+        mode75Btn.setAttribute("aria-pressed", String(state.mode === 75));
+        mode90Btn.setAttribute("aria-pressed", String(state.mode === 90));
+
+        // Update board cells
+        const cells = boardEl.querySelectorAll(".cell");
+        for (const cell of cells) {
+          const n = Number(cell.dataset.num);
+          const isSelected = selectedSet.has(n);
+          const isLast = n === lastNum;
+          cell.classList.toggle("selected", isSelected);
+          cell.classList.toggle("last", isLast);
+          cell.setAttribute("aria-pressed", String(isSelected));
+        }
+
+        // Last called ball
+        if (lastNum !== null) {
+          const meta = getMeta(lastNum);
+          lastBallEl.classList.add("filled");
+          lastBallEl.style.background = meta.color;
+          if (meta.letter) {
+            lastBallLetterEl.textContent = meta.letter;
+            lastBallLetterEl.hidden = false;
+          } else {
+            lastBallLetterEl.hidden = true;
+          }
+          lastBallNumEl.textContent = String(lastNum);
+          if (animateLast) animateLastBall();
+        } else {
+          lastBallEl.classList.remove("filled");
+          lastBallEl.style.background = "";
+          lastBallLetterEl.hidden = true;
+          lastBallNumEl.textContent = "—";
+        }
+
+        // Counters
+        const count = history.length;
+        const remaining = max - count;
+        countDisplayEl.textContent = `${count} / ${max}`;
+        remainingDisplayEl.textContent =
+          remaining === 0
+            ? "Tabuleiro completo!"
+            : remaining === 1
+              ? "1 restante"
+              : `${remaining} restantes`;
+
+        // Undo & Clear buttons
+        undoBtn.disabled = count === 0;
+        clearBtn.disabled = count === 0;
+
+        // Recent history chips (show up to 10 most recent, newest first)
+        historyListEl.innerHTML = "";
+        if (count === 0) {
+          const empty = document.createElement("span");
+          empty.className = "history-empty";
+          empty.textContent = "Nenhum número selecionado ainda.";
+          historyListEl.appendChild(empty);
+        } else {
+          const recent = history.slice(-10).reverse();
+          recent.forEach((n, idx) => {
+            const meta = getMeta(n);
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = idx === 0 ? "chip latest" : "chip";
+            chip.style.background = meta.color;
+            chip.title = `Destacar ${formatLabel(n)} no quadro`;
+            chip.addEventListener("click", () => pulseCell(n));
+
+            if (meta.letter) {
+              const l = document.createElement("span");
+              l.className = "chip-letter";
+              l.textContent = meta.letter;
+              chip.appendChild(l);
+            }
+            const t = document.createElement("span");
+            t.textContent = String(n);
+            chip.appendChild(t);
+            historyListEl.appendChild(chip);
+          });
+        }
+
+        if (pulseNum !== null) {
+          pulseCell(pulseNum);
+        }
+      }
+
+      function toggleNumber(num) {
+        const history = [...getActiveHistory()];
+        const idx = history.indexOf(num);
+        if (idx >= 0) {
+          history.splice(idx, 1);
+          setActiveHistory(history);
+          showFeedback(`${formatLabel(num)} desmarcado.`, "warn");
+          syncUI();
+        } else {
+          history.push(num);
+          setActiveHistory(history);
+          showFeedback(`${formatLabel(num)} marcado!`, "ok");
+          syncUI({ animateLast: true, pulseNum: num });
+        }
+      }
+
+      function parseInputNumbers(raw) {
+        const normalized = raw.replace(/([bingo])\s+(?=\d)/gi, "$1");
+        return normalized
+          .split(/[\s,;]+/)
+          .map((t) => t.trim())
+          .filter(Boolean);
+      }
+
+      function handleSubmit(e) {
+        e.preventDefault();
+        const raw = numberInput.value.trim();
+        if (!raw) {
+          showFeedback(`Digite um número entre 1 e ${state.mode}.`, "error");
+          numberInput.focus();
+          return;
+        }
+
+        const tokens = parseInputNumbers(raw);
+        const max = state.mode;
+        const history = [...getActiveHistory()];
+        const selectedSet = new Set(history);
+
+        const added = [];
+        const duplicates = [];
+        const invalid = [];
+
+        for (const token of tokens) {
+          // Accept optional B/I/N/G/O prefix like "B12" or "g54"
+          const cleaned = state.mode === 75 ? token.replace(/^[bingo]/i, "") : token;
+          if (!/^\d+$/.test(cleaned)) {
+            invalid.push(token);
+            continue;
+          }
+          const num = Number(cleaned);
+          if (num < 1 || num > max) {
+            invalid.push(token);
+            continue;
+          }
+          if (selectedSet.has(num)) {
+            duplicates.push(num);
+            continue;
+          }
+          selectedSet.add(num);
+          history.push(num);
+          added.push(num);
+        }
+
+        if (added.length > 0) {
+          setActiveHistory(history);
+          const lastAdded = added[added.length - 1];
+          syncUI({ animateLast: true, pulseNum: lastAdded });
+          numberInput.value = "";
+        } else if (duplicates.length === 1 && invalid.length === 0) {
+          // Keep user's attention on the already-selected number
+          pulseCell(duplicates[0]);
+          numberInput.select();
+        }
+
+        // Compose clear feedback message
+        const parts = [];
+        if (added.length === 1) {
+          parts.push(`${formatLabel(added[0])} marcado!`);
+        } else if (added.length > 1) {
+          parts.push(`${added.length} números marcados!`);
+        }
+        if (duplicates.length === 1) {
+          parts.push(`${formatLabel(duplicates[0])} já estava marcado.`);
+        } else if (duplicates.length > 1) {
+          parts.push(`${duplicates.length} já estavam marcados.`);
+        }
+        if (invalid.length === 1) {
+          parts.push(`"${invalid[0]}" inválido (use 1 a ${max}).`);
+        } else if (invalid.length > 1) {
+          parts.push(`${invalid.length} entradas inválidas (use 1 a ${max}).`);
+        }
+
+        const type =
+          added.length > 0
+            ? invalid.length > 0 || duplicates.length > 0
+              ? "warn"
+              : "ok"
+            : invalid.length > 0
+              ? "error"
+              : "warn";
+
+        showFeedback(parts.join(" "), type);
+        numberInput.focus();
+      }
+
+      function undoLast() {
+        const history = [...getActiveHistory()];
+        if (history.length === 0) return;
+        const removed = history.pop();
+        setActiveHistory(history);
+        showFeedback(`${formatLabel(removed)} desfeito.`, "warn");
+        syncUI();
+      }
+
+      function switchMode(mode) {
+        if (state.mode === mode) return;
+        state.mode = mode;
+        saveState();
+        buildBoard();
+        syncUI();
+        numberInput.placeholder = mode === 75 ? "Ex.: 12 ou 5, 18, 42" : "Ex.: 47 ou 9, 33, 88";
+        showFeedback(`Modo ${mode} números ativado.`, "");
+      }
+
+      function openClearModal() {
+        const count = getActiveHistory().length;
+        if (count === 0) return;
+        confirmDesc.textContent =
+          count === 1
+            ? "O número selecionado será removido deste quadro."
+            : `Os ${count} números selecionados serão removidos deste quadro.`;
+        confirmModal.classList.add("open");
+        cancelClearBtn.focus();
+      }
+
+      function closeClearModal() {
+        confirmModal.classList.remove("open");
+        clearBtn.focus();
+      }
+
+      function clearBoard() {
+        setActiveHistory([]);
+        confirmModal.classList.remove("open");
+        showFeedback("Tabuleiro limpo!", "ok");
+        syncUI();
+        numberInput.focus();
+      }
+
+      // Event Listeners
+      entryForm.addEventListener("submit", handleSubmit);
+      undoBtn.addEventListener("click", undoLast);
+      clearBtn.addEventListener("click", openClearModal);
+      cancelClearBtn.addEventListener("click", closeClearModal);
+      confirmClearBtn.addEventListener("click", clearBoard);
+
+      mode75Btn.addEventListener("click", () => switchMode(75));
+      mode90Btn.addEventListener("click", () => switchMode(90));
+
+      confirmModal.addEventListener("click", (e) => {
+        if (e.target === confirmModal) closeClearModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && confirmModal.classList.contains("open")) {
+          closeClearModal();
+          return;
+        }
+        // Typing digits anywhere outside input/modal focuses the number field automatically
+        if (
+          !confirmModal.classList.contains("open") &&
+          document.activeElement !== numberInput &&
+          !e.ctrlKey &&
+          !e.metaKey &&
+          !e.altKey &&
+          /^[0-9]$/.test(e.key)
+        ) {
+          numberInput.focus();
+        }
+      });
+
+      // Init
+      buildBoard();
+      syncUI();
+      updateSaveStatus();
+      numberInput.placeholder = state.mode === 75 ? "Ex.: 12 ou 5, 18, 42" : "Ex.: 47 ou 9, 33, 88";
+    })();
+  </script>
+</body>
+</html>
