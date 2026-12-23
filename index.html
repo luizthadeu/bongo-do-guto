@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bingo do Guto</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <style>
     :root {
       --bg: #f4f2ec;
@@ -76,17 +78,16 @@
     }
 
     .brand-icon {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
       border-radius: 14px;
-      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
-      color: #fff;
-      font-weight: 800;
-      font-size: 20px;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 4px 12px rgba(28, 27, 24, 0.14);
       user-select: none;
+      flex-shrink: 0;
     }
 
     .brand h1 {
@@ -694,7 +695,7 @@
   <div class="app">
     <header class="header">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">B</div>
+        <img class="brand-icon" src="apple-touch-icon.png" alt="Ícone do Bingo do Guto" width="48" height="48" />
         <div>
           <h1>Bingo do Guto</h1>
           <p>Clique nos números ou digite para marcar</p>

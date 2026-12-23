@@ -5,6 +5,7 @@
       "firebase.json",
       "firebase-debug.log",
       "README.md",
+      "icon.jpeg",
       "**/.*",
       "**/node_modules/**"
     ]
